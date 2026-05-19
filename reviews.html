@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Client Reviews</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+<header>
+
+<div class="logo-section">
+
+<img src="images/logo.jpg.jpg" class="logo" alt="Beauty Makeup Studio Logo">
+<h1>Beauty Makeup Studio</h1>
+
+</div>
+
+<nav>
+    <a href="index.html">Home</a>
+    <div class="dropdown">
+
+    <a href="services.html" class="dropbtn">Services</a>
+
+    <div class="dropdown-content">
+
+        <a href="makeup.html">Makeup</a>
+
+        <a href="skincare.html">Skincare</a>
+
+        <a href="nails.html">Nails</a>
+
+        <a href="mehndi.html">Mehndi</a>
+
+        <a href="rangoli.html">Rangoli</a>
+
+    </div>
+
+</div>
+    <a href="reviews.html">Reviews</a>
+    <a href="contact.html">Contact</a>
+    <a href="classes.html">Classes</a>
+</nav>
+<button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
+
+<div class="mobile-nav" id="mobileNav">
+    <a href="index.html">🏠 Home</a>
+    <div class="mobile-divider"></div>
+    <div class="mobile-sub">
+        <a href="services.html">💄 All Services</a>
+        <a href="makeup.html">✨ Makeup</a>
+        <a href="skincare.html">🌿 Skincare</a>
+        <a href="nails.html">💅 Nails</a>
+        <a href="mehndi.html">Mehndi</a>
+        <a href="rangoli.html">🎨 Rangoli</a>
+    </div>
+    <div class="mobile-divider"></div>
+    <a href="reviews.html">⭐ Reviews</a>
+    <a href="contact.html">📞 Contact</a>
+    <a href="classes.html">🎓 Classes</a>
+</div>
+</header>
+<img src="images/beauty-doodle.jpg" class="background-doodle">
+<section class="reviews-page">
+
+<h1>Client Reviews ✨</h1>
+
+<p class="reviews-subtitle">
+Share your experience with our beauty services.
+</p>
+
+<div class="review-form-box">
+
+<form id="reviewForm">
+
+<input type="text" id="name" placeholder="Enter Your Name" required>
+
+<div class="star-rating">
+    <span class="star" data-value="1">★</span>
+    <span class="star" data-value="2">★</span>
+    <span class="star" data-value="3">★</span>
+    <span class="star" data-value="4">★</span>
+    <span class="star" data-value="5">★</span>
+</div>
+
+<input type="hidden" id="rating" required>
+
+<textarea id="reviewText" placeholder="Write your review here..." required></textarea>
+
+<button type="submit" class="glow-btn">Submit Review</button>
+
+</form>
+
+</div>
+
+<div class="reviews-container" id="reviewsContainer">
+
+</div>
+
+</section>
+
+<script>
+
+const reviewForm = document.getElementById("reviewForm");
+const reviewsContainer = document.getElementById("reviewsContainer");
+
+const stars = document.querySelectorAll(".star");
+
+let selectedRating = 0;
+
+stars.forEach((star,index)=>{
+
+    star.addEventListener("click",()=>{
+
+        selectedRating = index + 1;
+
+        document.getElementById("rating").value =
+        "★".repeat(selectedRating);
+
+        stars.forEach((s,i)=>{
+
+            if(i < selectedRating){
+                s.classList.add("active");
+            }
+            else{
+                s.classList.remove("active");
+            }
+
+        });
+
+    });
+
+});
+
+function displayReviews(){
+
+    reviewsContainer.innerHTML = "";
+
+    const reviews =
+    JSON.parse(localStorage.getItem("beautyReviews")) || [];
+
+    reviews.reverse().forEach((review,index)=>{
+
+        const reviewCard = document.createElement("div");
+
+        reviewCard.classList.add("review-card");
+
+       reviewCard.innerHTML = `
+
+    <button class="delete-review"
+    onclick="adminDelete(${index})">
+        ✖
+    </button>
+
+    <h2>${review.name}</h2>
+
+    <div class="stars">
+        ${review.rating}
+    </div>
+
+    <p>
+        ${review.text}
+    </p>
+
+`;
+
+        reviewsContainer.appendChild(reviewCard);
+
+    });
+
+}
+
+reviewForm.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    if(selectedRating === 0){
+
+        alert("Please select rating stars.");
+
+        return;
+
+    }
+
+    const name =
+    document.getElementById("name").value;
+
+    const rating =
+    document.getElementById("rating").value;
+
+    const reviewText =
+    document.getElementById("reviewText").value;
+
+    const reviewData = {
+
+        name:name,
+        rating:rating,
+        text:reviewText
+
+    };
+
+    const existingReviews =
+    JSON.parse(localStorage.getItem("beautyReviews")) || [];
+
+    existingReviews.push(reviewData);
+
+    localStorage.setItem(
+        "beautyReviews",
+        JSON.stringify(existingReviews)
+    );
+
+    displayReviews();
+
+    reviewForm.reset();
+
+    stars.forEach((star)=>{
+
+        star.classList.remove("active");
+
+    });
+
+    selectedRating = 0;
+
+});
+function adminDelete(index){
+
+    const password = prompt("Enter Admin Password");
+
+    if(password === "admin123"){
+
+        let reviews =
+        JSON.parse(localStorage.getItem("beautyReviews")) || [];
+
+        reviews.splice(reviews.length - 1 - index,1);
+
+        localStorage.setItem(
+            "beautyReviews",
+            JSON.stringify(reviews)
+        );
+
+        displayReviews();
+
+    }
+    else{
+
+        alert("Wrong Password");
+
+    }
+
+}
+
+displayReviews();
+
+</script>
+
+</body>
+</html>
